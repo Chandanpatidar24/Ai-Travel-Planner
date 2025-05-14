@@ -14,83 +14,145 @@ import {
 } from "@/components/ui/dialog"
 import { FcGoogle } from "react-icons/fc";
 import axios from 'axios';
+import { useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
 
 function Header() {
-  const user = JSON.parse(localStorage.getItem('user'));
+  const [user, setUser] = useState(null);
   const [openDialog, setOpenDialog] = useState(false);
+  const navigate = useNavigate();
+  const clientId = import.meta.env.VITE_GOOGLE_AUTH_CLIENT_ID;
+
+  // Debug environment variables
+  console.log('Google OAuth Client ID:', clientId);
 
   useEffect(() => {
-    console.log(user)
-  })
+    const storedUser = localStorage.getItem('user');
+    if (storedUser) {
+      try {
+        setUser(JSON.parse(storedUser));
+      } catch (error) {
+        console.error('Error parsing user data:', error);
+        localStorage.removeItem('user');
+      }
+    }
+  }, []);
 
-  const login = useGoogleLogin({
+  // Only initialize Google Login if clientId exists
+  const login = clientId ? useGoogleLogin({
     onSuccess: (res) => GetUserProfile(res),
-    onError: (error) => console.log(error)
-  })
+    onError: (error) => {
+      console.error('Login error:', error);
+      toast.error('Failed to login with Google');
+    }
+  }) : null;
 
   const GetUserProfile = (tokenInfo) => {
+    if (!tokenInfo?.access_token) {
+      toast.error('Invalid token received');
+      return;
+    }
+
     axios.get(`https://www.googleapis.com/oauth2/v1/userinfo?access_token=${tokenInfo.access_token}`, {
       headers: {
         Authorization: `Bearer ${tokenInfo.access_token}`,
         Accept: 'application/json',
       },
     }).then((resp) => {
-      console.log(resp);
-      localStorage.setItem('user', JSON.stringify(resp.data));
+      const userData = resp.data;
+      localStorage.setItem('user', JSON.stringify(userData));
+      setUser(userData);
       setOpenDialog(false);
-      window.location.reload();
+      toast.success('Successfully logged in!');
     }).catch((error) => {
-      console.error("Error fetching user profile: ", error);
+      console.error("Error fetching user profile:", error);
+      toast.error('Failed to fetch user profile');
     });
-  }
+  };
+
+  const handleLogout = () => {
+    if (clientId) {
+      try {
+        googleLogout();
+      } catch (error) {
+        console.error('Error during logout:', error);
+      }
+    }
+    localStorage.removeItem('user');
+    setUser(null);
+    navigate('/');
+    toast.success('Successfully logged out!');
+  };
+
+  const handleSignIn = () => {
+    if (!clientId) {
+      toast.error('Google OAuth is not configured. Please contact support.');
+      return;
+    }
+    setOpenDialog(true);
+  };
 
   return (
     <div className='shadow-sm flex justify-between items-center px-6'>
-      <img src="/logo.svg" alt="Logo" />
+      <img src="/logo.svg" alt="Logo" className="cursor-pointer" onClick={() => navigate('/')} />
       <div>
-        {user ?
+        {user ? (
           <div className='flex items-center gap-3'>
-            <a href="/create-trip">
-            <Button variant="outline" className="rounded-full">+ Create Trip</Button>
-            </a>
-            <a href="/my-trips">
-            <Button variant="outline" className="rounded-full">My Trips</Button>
-            </a>
+            <Button variant="outline" className="rounded-full" onClick={() => navigate('/create-trip')}>
+              + Create Trip
+            </Button>
+            <Button variant="outline" className="rounded-full" onClick={() => navigate('/my-trips')}>
+              My Trips
+            </Button>
             <Popover>
-              <PopoverTrigger>             
-                <img src={user?.picture} alt="" className='h-[35px] w-[35px] rounded-full' />
+              <PopoverTrigger>
+                <img src={user.picture} alt="Profile" className='h-[35px] w-[35px] rounded-full' />
               </PopoverTrigger>
               <PopoverContent>
-                <h2 className='cursor-pointer' onClick={()=>{
-                  googleLogout();
-                  localStorage.clear();
-                  window.location.reload();
-                }}>Logout</h2>
+                <div className="p-2">
+                  <p className="font-medium">{user.name}</p>
+                  <p className="text-sm text-gray-500">{user.email}</p>
+                  <Button
+                    variant="ghost"
+                    className="w-full mt-2 text-red-500 hover:text-red-600"
+                    onClick={handleLogout}
+                  >
+                    Logout
+                  </Button>
+                </div>
               </PopoverContent>
             </Popover>
-
-          </div> : <Button onClick={()=>setOpenDialog(true)}>Sign In</Button>}
+          </div>
+        ) : (
+          <Button onClick={handleSignIn}>Sign In</Button>
+        )}
       </div>
 
-      <Dialog open={openDialog}>
+      <Dialog open={openDialog} onOpenChange={setOpenDialog}>
         <DialogContent>
           <DialogHeader>
             <DialogDescription>
               <img src="/logo.svg" alt="logo" width="100px" className='items-center' />
               <h2 className='font-bold text-lg'>Sign In to check out your travel plan</h2>
               <p>Sign in to the App with Google authentication securely</p>
-              <Button
-                onClick={login}
-                className="w-full mt-6 flex gap-4 items-center">
-                <FcGoogle className="h-7 w-7" />Sign in With Google
-              </Button>
+              {clientId ? (
+                <Button
+                  onClick={login}
+                  className="w-full mt-6 flex gap-4 items-center"
+                >
+                  <FcGoogle className="h-7 w-7" />Sign in With Google
+                </Button>
+              ) : (
+                <div className="mt-6 p-4 bg-yellow-50 text-yellow-800 rounded-md">
+                  <p className="text-sm">Google OAuth is not configured. Please add VITE_GOOGLE_AUTH_CLIENT_ID to your .env file.</p>
+                </div>
+              )}
             </DialogDescription>
           </DialogHeader>
         </DialogContent>
       </Dialog>
-
     </div>
-  )
+  );
 }
 
-export default Header
+export default Header;

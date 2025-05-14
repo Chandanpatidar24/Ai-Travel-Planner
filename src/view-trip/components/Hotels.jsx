@@ -1,5 +1,4 @@
 import React from 'react'
-import { Link } from 'react-router-dom'
 import HotelCardItem from './HotelCardItem'
 
 function Hotels({ trip }) {
@@ -10,6 +9,7 @@ function Hotels({ trip }) {
                 {trip?.tripData?.hotel_options?.map((hotel, index) => (
                     <HotelCardItem hotel={hotel} />
                 ))}
+                
             </div>
         </div>
     )
