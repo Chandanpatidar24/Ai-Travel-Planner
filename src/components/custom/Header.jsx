@@ -93,11 +93,11 @@ function Header() {
   };
 
   return (
-    <div className='shadow-sm flex justify-between items-center px-6'>
-      <img src="/logo.svg" alt="Logo" className="cursor-pointer" onClick={() => navigate('/')} />
-      <div>
+    <div className='shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 px-5 py-4 sm:px-6 w-full max-w-7xl mx-auto'>
+      <img src="/logo.svg" alt="Logo" className="cursor-pointer h-10 w-auto" onClick={() => navigate('/')} />
+      <div className='flex flex-wrap gap-3 justify-end items-center w-full sm:w-auto'>
         {user ? (
-          <div className='flex items-center gap-3'>
+          <div className='flex flex-wrap gap-3 items-center justify-end'>
             <Button variant="outline" className="rounded-full" onClick={() => navigate('/create-trip')}>
               + Create Trip
             </Button>
