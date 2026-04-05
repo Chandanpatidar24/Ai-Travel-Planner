@@ -78,7 +78,7 @@ function Viewtrip() {
     }
 
     return (
-        <div className='p-10 md:px-20 lg:px-44 xl:px-56'>
+        <div className='px-5 py-8 md:px-10 lg:px-20 xl:px-32 max-w-7xl mx-auto'>
             {/* Information Section */}
             <InfoSection trip={trip} />
 

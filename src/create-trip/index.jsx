@@ -154,9 +154,9 @@ function CreateTrip() {
   };
 
   return (
-    <div className='sm:px-10 md:px-32 lg:px-56 px-5 mt-10'>
+    <div className='max-w-5xl mx-auto sm:px-10 md:px-12 lg:px-16 xl:px-20 px-5 mt-10'>
       <h2 className='font-bold text-3xl'>Tell us your travel preferences🏕️🌴</h2>
-      <p className='mt-3 text-gray-500 text-xl'>Just provide some basic information, and our trip planner will generate a customized itinerary based on your preferences.</p>
+      <p className='mt-3 text-gray-500 text-lg sm:text-xl'>Just provide some basic information, and our trip planner will generate a customized itinerary based on your preferences.</p>
 
       <div className='mt-20 flex flex-col gap-10'>
         <div>
@@ -182,12 +182,12 @@ function CreateTrip() {
 
         <div>
           <h2 className='text-xl my-3 font-medium'>What is Your Budget?</h2>
-          <div className='grid grid-cols-3 gap-5 mt-5'>
+          <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mt-5'>
             {SelectBudgetOptions.map((item, index) => (
               <div 
                 key={index}
                 onClick={() => handleInputChange('budget', item.title)}
-                className={`p-4 border cursor-pointer rounded-lg hover:shadow-lg transition-all ${
+                className={`p-4 border cursor-pointer rounded-lg hover:shadow-lg transition-all min-h-[150px] ${
                   formData?.budget === item.title ? 'shadow-lg border-black' : ''
                 }`}
               >
@@ -201,12 +201,12 @@ function CreateTrip() {
 
         <div>
           <h2 className='text-xl my-3 font-medium'>Who do you plan on traveling with on your next adventure?</h2>
-          <div className='grid grid-cols-3 gap-5 mt-5'>
+          <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mt-5'>
             {SelectTravelList.map((item, index) => (
               <div 
                 key={index}
                 onClick={() => handleInputChange('traveler', item.people)}
-                className={`p-4 border cursor-pointer rounded-lg hover:shadow-lg transition-all ${
+                className={`p-4 border cursor-pointer rounded-lg hover:shadow-lg transition-all min-h-[150px] ${
                   formData?.traveler === item.people ? 'shadow-lg border-black' : ''
                 }`}
               >
@@ -219,7 +219,7 @@ function CreateTrip() {
         </div>
       </div>
 
-      <div className='my-10 justify-end flex'>
+      <div className='my-10 justify-center sm:justify-end flex'>
         <Button 
           disabled={loading} 
           onClick={onGenerateTrip}
